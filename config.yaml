@@ -1,0 +1,55 @@
+# Array hardware and processing settings. Things you change in the field (folder, session,
+# axis offset, ReSpeaker channels, level threshold) are set in the program instead.
+#
+# Axis convention for both arrays: x = right, y = front, azimuth 0 deg = front,
+# positive clockwise seen from above.
+
+arrays:
+  diy:
+    name: DIY array
+    description: ESP32-WROOM-32 + 4x INMP441, USB serial, 10 kHz
+    port: auto                # auto = the only connected CP2102
+    baudrate: 921600
+    min_dbfs: -50             # quieter than this: the angle is shown as "too quiet"
+    # Copied from Drone/host/config.yaml (calibration of 2026-12-16). If the array is
+    # calibrated again, copy the new mics and channel delays here.
+    array:
+      mics:
+        M1: [-0.0024,  0.0356, 0.0]
+        M2: [ 0.0407,  0.0035, 0.0]
+        M3: [ 0.0017, -0.0378, 0.0]
+        M4: [-0.0401, -0.0013, 0.0]
+      speed_of_sound: 343.0
+    calibration:
+      sample_rate: 10000
+      channel_delay_samples: [0.0, -1.20, -1.84, -1.84]
+
+  respeaker:
+    name: ReSpeaker v3.1
+    description: ReSpeaker USB Mic Array v3.1, USB audio
+    device_match: respeaker   # part of the audio device name
+    sample_rate: 16000        # rate of the device itself, do not change
+    record_rate: 10000        # converted to this rate, same as the DIY array (16000 = no conversion)
+    # USB channels (counted from 0) that carry raw microphones 1..4. 6-channel firmware:
+    # 0 = processed, 1-4 = raw microphones, 5 = playback.
+    channels: [1, 2, 3, 4]
+    min_dbfs: -60
+    # Positions from the ODAS file respeaker_usb_4_mic_array.cfg (written for board v2.0):
+    # radius 32 mm, mic 4 = front. Not measured on this v3.1 board.
+    array:
+      mics:
+        M1: [-0.032,  0.0,   0.0]
+        M2: [ 0.0,   -0.032, 0.0]
+        M3: [ 0.032,  0.0,   0.0]
+        M4: [ 0.0,    0.032, 0.0]
+      speed_of_sound: 343.0
+
+processing:
+  bandpass_hz: [200, 4000]    # same band for both arrays, so they can be compared
+  window_s: 0.4
+  hop_s: 0.2
+  azimuth_step_deg: 1.0
+  smooth: 5                   # median over the last N angles
+
+recording:
+  clap_window_s: 5            # time for the clap at the start and at the end

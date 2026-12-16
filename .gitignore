@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+.DS_Store
+*.zip
+# recordings never belong in the repository
+*.wav
+# created by an editor extension
+.github/modernize/
